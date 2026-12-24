@@ -32,7 +32,8 @@ class Simulator:
 
     def portfolio_value(self):
         return self.cash + sum(
-            self.prices[symbol]
+            # self.prices[symbol]   << bug 1: quantity wans't multiplied
+            self.prices[symbol] * quantity
             for symbol, quantity in self.holdings.items()
         )
 
