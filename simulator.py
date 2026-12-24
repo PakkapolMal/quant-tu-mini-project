@@ -91,7 +91,7 @@ class Simulator:
                     if held < quantity:
                         reason = 'Insufficient shares.'
                     # elif self.cash + proceeds < 0:    << bug 2: check fee against cash instead
-                    elif self.cash - self.fee < 0:
+                    elif self.cash + value - self.fee < 0:
                         reason = 'Insufficient cash to cover the transaction fee.'
                     else:
                         # self.cash += proceeds         << bug 2: cash increases by (value - fee), not proceeds = (value + fee)

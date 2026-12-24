@@ -15,7 +15,7 @@ At `event_id = 2`, `portfolio_value` is `9099` (`cash = 8999` plus only `100` in
 In `Simulator.portfolio_value()` (`simulator.py`), the `quantity` variable in the generator expression was unused, so the method only summed `self.prices[symbol]` instead of `self.prices[symbol] * quantity`. Multiply each stock's latest price by its held quantity when calculating the portfolio value.
 
 ### Test ที่ใช้ตรวจ / Verification test
-Verified against the expected sample output table in `README.md` (unit test to be added).
+`SimulatorTests.test_portfolio_value` in `test_simulator.py`: sets `A` to 1000 THB, buys 5 shares, and checks that `portfolio_value` equals `9999` (`cash = 4999` + `1000 * 5`).
 
 ## Bug 2: Transaction fee added instead of deducted on `SELL`
 
@@ -32,7 +32,7 @@ After `event_id = 4`, `cash` was `9440`, showing that the `1` THB fee was added 
 In `Simulator.process_event()` (`simulator.py`), `proceeds` was calculated as `value + fee` and added to `self.cash`, causing the fee to be added rather than deducted. Fix: calculate `proceeds` as `value - fee` so that resulting cash is verified against the net proceeds and `self.cash` increases by `value - fee`.
 
 ### Test ที่ใช้ตรวจ / Verification test
-TBD.
+`SimulatorTests.test_sell_transaction` in `test_simulator.py`: buys 5 shares of `A` at 1000 THB, updates price to 100 THB, sells 4 shares, and checks that `cash` equals `5398` (`4999 + 400 - 1`) and `portfolio_value` equals `5498`.
 
 ## Bug 3: Negative cash on `BUY` when `cash` equals `value`
 
@@ -49,4 +49,4 @@ When `cash == value`, the `BUY` order was accepted and `cash` became `-1` after 
 In `Simulator.process_event()` (`simulator.py`), the `BUY` branch checked `if self.cash < value:` without including `fee`, even though `value + fee` was deducted afterward. Fix: change the check to `if self.cash < value + fee:`.
 
 ### Test ที่ใช้ตรวจ / Verification test
-TBD.
+`SimulatorTests.test_buy_on_negative_cash` in `test_simulator.py`: sets `A` to 2000 THB, attempts to buy 5 shares (`value = 10000`, `value + fee = 10001`), and verifies the `BUY` is `rejected` with `cash = 10000` and empty `holdings`.
