@@ -77,13 +77,15 @@ class Simulator:
                         self.holdings[symbol] = held + quantity
                         accepted, reason = True, 'Buy executed.'
                 else:
-                    proceeds = value + fee
+                    # proceeds = value + fee            << bug 2: proceeds shouldn't be checked against cash because it includes holding value
                     if held < quantity:
                         reason = 'Insufficient shares.'
-                    elif self.cash + proceeds < 0:
+                    # elif self.cash + proceeds < 0:    << bug 2: check fee against cash instead
+                    elif self.cash - fee < 0:
                         reason = 'Insufficient cash to cover the transaction fee.'
                     else:
-                        self.cash += proceeds
+                        # self.cash += proceeds         << bug 3: cash increases by (value - fee), not proceeds = (value + fee)
+                        self.cash += value - fee
                         remaining = held - quantity
                         if remaining:
                             self.holdings[symbol] = remaining

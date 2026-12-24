@@ -17,22 +17,22 @@ In `Simulator.portfolio_value()` (`simulator.py`), the `quantity` variable in th
 ### Test ที่ใช้ตรวจ / Verification test
 Verified against the expected sample output table in `README.md` (unit test to be added).
 
-## Bug 2: [ชื่อปัญหา / Short title]
+## Bug 2: Transaction fee added instead of deducted on `SELL`
 
 ### วิธีทำให้เกิดบั๊ก / Steps to reproduce the bug
-[...]
+Run the simulator on `events.csv` and execute a `SELL` transaction (such as `event_id = 4`, selling 4 shares of `AAA` at 110 THB each).
 
 ### ผลที่คาดหวัง / Expected result
-[...]
+After `event_id = 4`, `cash` should be `9438` (`8999` previous cash + `110 * 4 = 440` sell value - `1` THB fee).
 
 ### ผลที่พบก่อนแก้ / Observed result before the fix
-[...]
+After `event_id = 4`, `cash` was `9440`, showing that the `1` THB fee was added to `cash` instead of deducted.
 
 ### สาเหตุและวิธีแก้ / Cause and fix
-[...]
+In `Simulator.process_event()` (`simulator.py`), `proceeds` was calculated as `value + fee` and added to `self.cash`, causing the fee to be added rather than deducted. Fix: calculate `proceeds` as `value - fee` so that resulting cash is verified against the net proceeds and `self.cash` increases by `value - fee`.
 
 ### Test ที่ใช้ตรวจ / Verification test
-[...]
+TBD.
 
 ## Bug 3: [ชื่อปัญหา / Short title]
 
