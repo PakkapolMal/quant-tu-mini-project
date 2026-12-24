@@ -10,6 +10,7 @@
 
 ```bash
 python simulator.py --input events.csv
+python simulator.py --input events.csv --fee 5
 python -m unittest discover -v
 ```
 
@@ -91,11 +92,16 @@ The simulator starts fresh with THB 10,000. Process rows in file order using onl
 
 ### การใช้ AI / AI use
 
-[ระบุการใช้ AI พร้อมหนึ่งตัวอย่างว่าตรวจหรือปรับคำตอบอย่างไร หากไม่ได้ใช้ให้ระบุ]
+Used **Gemini Neon 4** (Low–Medium effort) under strict workspace rules (`AGENTS.md`: no writing `.py` code and no exact solutions) for:
+- Summarizing project requirements, reviewing code changes, and providing debugging hints.
+- Learning Python `unittest` syntax and structure.
+- Refining English wording in `BUG_LOG.md` and `README.md`, and running git commits.
+
+**Verification / adjustment example:** After implementing `--fee`, I tested `--fee 0` and noticed it fell back to the default fee (`1`). Using the AI's explanation of Python truthiness (`if args.fee:` treating `0` as falsy) and its review of the `SELL` cash check (`self.cash + value - self.fee < 0`), I updated `simulator.py` myself and verified both behaviors with `test_custom_fee` and `python -m unittest discover -v`.
 
 ### ข้อจำกัด / Known limitations
 
-[ระบุสิ่งที่ยังไม่เสร็จหรือข้อจำกัด หากไม่มีให้ระบุว่าไม่มี]
+The pipeline only stores the latest valid price per symbol and does not record historical prices in the past.
 
 ## คะแนน / Scoring
 
