@@ -23,10 +23,20 @@ def positive_integer(value):
         return number if number > 0 else None
     return None
 
+def non_negative_integer(value):
+    """Return a non-negative integer, or None for invalid input."""
+    if type(value) is int:
+        return value if value >= 0 else None
+    if isinstance(value, str) and re.fullmatch(r'[+-]?[0-9]+', value.strip()):
+        number = int(value.strip())
+        return number if number >= 0 else None
+    return None
+
 
 class Simulator:
-    def __init__(self):
+    def __init__(self, fee=None):
         self.cash = INITIAL_CASH
+        self.fee = TRANSACTION_FEE if fee is None else fee
         self.holdings = {}
         self.prices = {}
 
@@ -50,7 +60,6 @@ class Simulator:
         """Process one event. Rejected events must not change state."""
         kind = event['type'].strip().upper()
         symbol = event['symbol'].strip()
-        fee = TRANSACTION_FEE
         accepted = False
 
         if kind == 'PRICE':
@@ -71,10 +80,10 @@ class Simulator:
                 held = self.holdings.get(symbol, 0)
                 if kind == 'BUY':
                     # if self.cash < value:             << bug 3: cash would be negative if cash = value because of fee
-                    if self.cash < value + fee:
+                    if self.cash < value + self.fee:
                         reason = 'Insufficient cash including the transaction fee.'
                     else:
-                        self.cash -= value + fee
+                        self.cash -= value + self.fee
                         self.holdings[symbol] = held + quantity
                         accepted, reason = True, 'Buy executed.'
                 else:
@@ -82,11 +91,11 @@ class Simulator:
                     if held < quantity:
                         reason = 'Insufficient shares.'
                     # elif self.cash + proceeds < 0:    << bug 2: check fee against cash instead
-                    elif self.cash - fee < 0:
+                    elif self.cash - self.fee < 0:
                         reason = 'Insufficient cash to cover the transaction fee.'
                     else:
                         # self.cash += proceeds         << bug 2: cash increases by (value - fee), not proceeds = (value + fee)
-                        self.cash += value - fee
+                        self.cash += value - self.fee
                         remaining = held - quantity
                         if remaining:
                             self.holdings[symbol] = remaining
@@ -117,18 +126,26 @@ def read_events(path):
         yield from reader
 
 
-def run_file(path):
+def run_file(path, fee=None):
     """Start a fresh simulation and return results in input order."""
-    simulator = Simulator()
+    simulator = Simulator(fee)
     return [simulator.process_event(event) for event in read_events(path)]
 
 
 def main(argv=None):
+    fee = None
     parser = argparse.ArgumentParser(description='Replay trading events from CSV.')
     parser.add_argument('--input', required=True, help='Path to the input CSV file.')
+    parser.add_argument('--fee', type=int, help='Set transaction fee (default=1).')
     args = parser.parse_args(argv)
+
     try:
-        results = run_file(args.input)
+        if args.fee is not None:
+            if non_negative_integer(args.fee) is not None:
+                fee = non_negative_integer(args.fee)
+            else:
+                raise ValueError("Fee needs to be 0 or more integer.")
+        results = run_file(args.input, fee)
     except (OSError, ValueError, csv.Error) as error:
         print(f'Error: {error}', file=sys.stderr)
         return 1
