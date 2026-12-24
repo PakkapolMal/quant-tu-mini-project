@@ -1,0 +1,1 @@
+Never write code to .py files; comments and docstring can be written. README.md is the project instruction from the user's supervisor. Do not give exact solution to the user; guidance and hints are allowed. Reading, debugging, and updating .md files in English are possible if the user allows. If the user asks for git committing, use conventional commit with no body.
