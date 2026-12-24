@@ -34,19 +34,19 @@ In `Simulator.process_event()` (`simulator.py`), `proceeds` was calculated as `v
 ### Test ที่ใช้ตรวจ / Verification test
 TBD.
 
-## Bug 3: [ชื่อปัญหา / Short title]
+## Bug 3: Negative cash on `BUY` when `cash` equals `value`
 
 ### วิธีทำให้เกิดบั๊ก / Steps to reproduce the bug
-[...]
+Not triggered by the starter `events.csv`. Reproduce by executing a `BUY` order where `self.cash == price * quantity` (for example, `cash = 10000`, buying 100 shares at 100 THB each with a 1 THB fee). Found by tracing the `BUY` logic against the rules in `README.md`.
 
 ### ผลที่คาดหวัง / Expected result
-[...]
+The `BUY` order should be rejected whenever `cash < value + fee`, leaving `cash` and `holdings` unchanged.
 
 ### ผลที่พบก่อนแก้ / Observed result before the fix
-[...]
+When `cash == value`, the `BUY` order was accepted and `cash` became `-1` after deducting the transaction fee.
 
 ### สาเหตุและวิธีแก้ / Cause and fix
-[...]
+In `Simulator.process_event()` (`simulator.py`), the `BUY` branch checked `if self.cash < value:` without including `fee`, even though `value + fee` was deducted afterward. Fix: change the check to `if self.cash < value + fee:`.
 
 ### Test ที่ใช้ตรวจ / Verification test
-[...]
+TBD.

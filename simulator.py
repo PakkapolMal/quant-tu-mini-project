@@ -70,7 +70,8 @@ class Simulator:
                 value = self.prices[symbol] * quantity
                 held = self.holdings.get(symbol, 0)
                 if kind == 'BUY':
-                    if self.cash < value:
+                    # if self.cash < value:             << bug 3: cash would be negative if cash = value because of fee
+                    if self.cash < value + fee:
                         reason = 'Insufficient cash including the transaction fee.'
                     else:
                         self.cash -= value + fee
@@ -84,7 +85,7 @@ class Simulator:
                     elif self.cash - fee < 0:
                         reason = 'Insufficient cash to cover the transaction fee.'
                     else:
-                        # self.cash += proceeds         << bug 3: cash increases by (value - fee), not proceeds = (value + fee)
+                        # self.cash += proceeds         << bug 2: cash increases by (value - fee), not proceeds = (value + fee)
                         self.cash += value - fee
                         remaining = held - quantity
                         if remaining:
